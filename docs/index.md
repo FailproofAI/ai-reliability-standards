@@ -1,6 +1,6 @@
 # The AI Reliability Engineering (AIRE) Standards
 
-[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
+[![License: ASL-1.0](https://img.shields.io/badge/License-ASL--1.0-blue.svg)](https://github.com/exospherehost/ai-reliability-standards/blob/main/LICENSE)
 [![Status: Live](https://img.shields.io/badge/Status-Live%20v0.1-green)](https://github.com/exospherehost/ai-reliability-standards)
 
 > **An open implementation guide for building reliable AI Agents at scale. Defining the practices for AI Reliability Engineering (AIRE).**
@@ -224,6 +224,6 @@ Contact nikita@exosphere.host to sponsor this work.
 
 ## License
 
-This work is licensed under a [Creative Commons Attribution 4.0 International License](http://creativecommons.org/licenses/by/4.0/).
+This work is licensed under the [AIRE Standards License v1.0](https://github.com/exospherehost/ai-reliability-standards/blob/main/LICENSE).
 
-You are free to share and adapt this material for any purpose, even commercially, as long as you give appropriate credit.
+You are free to read, implement internally, and quote with attribution. See the LICENSE file for full terms, including permitted uses and restrictions. Prior versions were published under CC BY 4.0; see the transition notice in the LICENSE file for details.

@@ -349,4 +349,4 @@ Track these metrics to measure AIRE adoption progress:
 
 ---
 
-*This guide is part of the [AI Reliability Engineering (AIRE) Standards](index.md). Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
+*This guide is part of the [AI Reliability Engineering (AIRE) Standards](index.md). Licensed under the [AIRE Standards License v1.0](https://github.com/exospherehost/ai-reliability-standards/blob/main/LICENSE).*
