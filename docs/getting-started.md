@@ -325,7 +325,65 @@ Track these metrics to measure AIRE adoption progress:
 
 ### Challenge 5: "Management doesn't prioritize reliability"
 
-**Solution:** Quantify cost of unreliability (incident cost × incident rate). Present ROI case.
+**Solution:** Quantify cost of unreliability using the framework below. See [Building the Business Case](#building-the-business-case-cost-of-unreliability) for a complete ROI analysis approach.
+
+---
+
+## Building the Business Case: Cost of Unreliability
+
+Adopting AIRE requires investment. This section provides a framework for quantifying the cost of *not* investing in reliability — and calculating return on investment.
+
+### The Cost of Unreliability Formula
+
+```
+Annual Cost of Unreliability =
+    (Incident Rate × Avg Incident Cost)
+  + (HITL Rate × HITL Cost per Query × Annual Query Volume)
+  + (Reputation/Churn Cost)
+```
+
+### Cost Categories
+
+| Category | What to Measure | Example Calculation |
+|----------|----------------|---------------------|
+| **Direct incident cost** | Engineer time, customer refunds, regulatory fines | 4 hours × $150/hr = $600/incident |
+| **HITL operational cost** | Human reviewer salary ÷ reviews per hour | $50/hr ÷ 20 reviews/hr = $2.50/review |
+| **Opportunity cost** | Revenue lost during downtime or degradation | $10K/hr for customer-facing agent |
+| **Reputation cost** | Customer churn from bad AI experiences | 5% churn × $1,000 LTV = $50/churned customer |
+
+### AIRE Implementation Cost Estimates
+
+| Phase | Effort | Infrastructure | Estimated Total |
+|-------|--------|---------------|-----------------|
+| **Phase 2: Quick Wins** | 2-3 engineer-weeks | Minimal | ~$15-25K |
+| **Phase 3: Foundation** | 4-6 engineer-weeks | $500-2K/month | ~$30-50K |
+| **Phase 4: Maturity** | 6-8 engineer-weeks | $1-3K/month | ~$50-80K |
+
+*Estimates assume $10K/engineer-week fully loaded cost. Adjust for your organization.*
+
+### ROI Calculation Example
+
+Consider a **customer support agent** handling 100K queries/month:
+
+- **Current failure rate:** 2% (2,000 failures/month)
+- **Average incident cost:** $50 (engineer time + customer impact)
+- **Monthly unreliability cost:** 2,000 × $50 = **$100,000/month**
+
+Phase 2 investment (~$20K) that reduces failures by 50%:
+
+- **Monthly savings:** $50,000/month
+- **Payback period:** <2 weeks
+- **Annual ROI:** $580K savings on $20K investment = **29x return**
+
+Even conservative estimates (25% failure reduction) yield payback within 1 month.
+
+### Making the Case to Leadership
+
+1. **Start with current costs** — measure your incident rate and HITL rate for 2 weeks
+2. **Calculate annual unreliability cost** — use the formula above
+3. **Propose Phase 2 Quick Wins** — lowest investment, fastest payback
+4. **Show the comparison** — cost of implementation vs. cost of doing nothing
+5. **Set measurable targets** — "reduce HITL rate from 30% to 15% in 3 months"
 
 ---
 
@@ -346,6 +404,7 @@ Track these metrics to measure AIRE adoption progress:
 - **[Pillar 2: Cognitive Reliability](pillars/cognitive-reliability.md)** - Start here for output quality
 - **[Pillar 3: Quality & Lifecycle](pillars/quality-lifecycle.md)** - Start here for testing and deployment
 - **[Pillar 4: Security](pillars/security.md)** - Start here for adversarial robustness
+- **[Pillar 5: Operational Excellence](pillars/operational-excellence.md)** - Start here for team practices and progressive autonomy
 
 ---
 

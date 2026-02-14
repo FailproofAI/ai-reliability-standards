@@ -398,7 +398,9 @@ function processRequest(userRequest):
 | **HITL Rate** | 100% → 40% | 40% → 15% | 15% → 7% | 7% → 3% |
 | **Error Rate** | Baseline | <2% increase | <1% increase | <0.5% increase |
 | **Confidence Calibration** | N/A | ±15% | ±10% | ±5% |
-| **Time in Level** | 30 days | 60 days | 90 days | Continuous |
+| **Minimum Time Before Progression** | 30 days | 60 days | 90 days | Continuous |
+
+*Total L0→L3 progression: ~6 months minimum (30 + 60 + 90 days). Actual timelines vary by domain complexity and risk level. High-risk domains (medical, financial) should expect longer progression periods.*
 
 ---
 
@@ -453,4 +455,6 @@ Track these metrics to measure operational excellence:
 ## Further Reading
 
 - [AIRE Principles →](../principles.md)
+- [Pillar 2: Cognitive Reliability →](cognitive-reliability.md) — Hallucination measurement, confidence calibration, drift detection
+- [Pillar 3: Quality & Lifecycle →](quality-lifecycle.md) — Golden datasets, offline/online evals, CI/CD integration
 

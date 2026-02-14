@@ -182,6 +182,58 @@ function processWithGuardrails(userInput):
 | **Forbidden Actions** | SQL DROP/DELETE | Block, log security event |
 | **PII Leakage** | Output contains SSN, credit card | Block, redact, log |
 
+#### Guardrail Tuning & Optimization
+
+Deploying guardrails is the first step — tuning them for your specific use case is where operational maturity begins. Without tuning, teams face either excessive false positives (blocking legitimate users) or dangerous false negatives (missing real attacks).
+
+**The Precision/Recall Trade-Off:**
+
+Every guardrail operates on a precision/recall spectrum. The right balance depends on the guardrail's purpose:
+
+| Guardrail Type | Favor | Rationale | Example |
+|----------------|-------|-----------|---------|
+| **Safety guardrails** | Recall (catch everything) | Missing a real attack is worse than blocking a legitimate user | Prompt injection detection, PII leakage prevention |
+| **UX guardrails** | Precision (minimize friction) | Blocking legitimate users degrades experience and trust | Topic boundaries, format validation |
+| **Compliance guardrails** | Recall (regulatory safety) | Regulatory violations carry severe penalties | Financial advice disclaimers, medical content filtering |
+
+**Tuning Methodology:**
+
+1. **Start strict (high recall):** Deploy guardrails with conservative thresholds. Accept higher false positive rates initially.
+2. **Measure false positive rate:** Over 1-2 weeks, collect data on blocked requests. Sample and label blocked requests as true positives or false positives.
+3. **Build a guardrail evaluation set:** Create a labeled dataset of legitimate and malicious inputs (minimum 200 examples). Include confirmed false positives and confirmed true positives.
+4. **Iterate on thresholds:** Relax thresholds incrementally to reduce false positives. After each adjustment, re-evaluate against the guardrail evaluation set.
+5. **Monitor continuously:** Track guardrail precision and recall as ongoing metrics. Re-tune after model updates, new attack patterns, or significant changes in user behavior.
+
+**False Positive Handling:**
+
+False positives erode user trust and increase support burden. Implement a systematic process:
+
+- **Log all blocked requests** with guardrail ID, rule triggered, confidence score, and timestamp
+- **Review blocked requests weekly** — sample 50+ blocks and classify as true positive or false positive
+- **Implement an appeal mechanism** — allow blocked users to request human review of their input
+- **Feed confirmed false positives** back into the guardrail evaluation set as negative examples
+- **Track false positive trends** — rising false positive rates indicate guardrail drift or changing user patterns
+
+**False Negative Handling:**
+
+False negatives are harder to detect because they represent attacks that succeed silently:
+
+- **Red team testing quarterly** — dedicated adversarial testing to find guardrail bypasses
+- **Monitor incident reports** — flag any incident where a guardrail should have triggered but didn't
+- **Add confirmed bypasses** to the guardrail evaluation set as positive examples
+- **Layer guardrails for defense in depth** — combine pattern matching (fast, deterministic) with ML classifiers (adaptive, context-aware) so one layer catches what another misses
+- **Track bypass techniques** — maintain a catalog of known attack patterns and verify coverage
+
+**Guardrail Metrics:**
+
+| Metric | Target | Measurement |
+|--------|--------|-------------|
+| **Guardrail Precision** | >95% | 1 - (false positives / total blocks) |
+| **Guardrail Recall** | >99.9% (safety), >95% (UX) | true positives / (true positives + false negatives) |
+| **False Positive Rate** | <1% | false positives / total legitimate requests |
+| **Time to Tune** | <2 weeks | Time from deployment to target precision/recall |
+| **Evaluation Set Size** | >200 examples | Total labeled examples in guardrail evaluation set |
+
 ---
 
 ### 4. Prompt Injection Defenses

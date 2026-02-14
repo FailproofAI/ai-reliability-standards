@@ -149,11 +149,51 @@ graph TD
 - **HITL Response Time:** Median time from escalation to human decision (target: <5 minutes)
 - **Override Rate:** % times humans overrule agent (target: <20%)
 
+*Note: The <10% HITL target corresponds to L3 (Supervised) maturity. Teams at L4 (Autonomous) target <5%. See [Progressive Autonomy Model](../pillars/operational-excellence.md#3-ai-ops-mindset-progressive-autonomy) for level-specific targets.*
+
 **Anti-Pattern:** Using HITL for all decisions because "we don't trust the AI." This defeats the purpose of automation.
 
 ---
 
-### 4. Drift Detection
+### 4. Confidence Calibration
+
+**Principle:** A model that says "I'm 80% confident" should be correct 80% of the time. Most LLMs are overconfident.
+
+Confidence calibration measures the alignment between a model's predicted confidence and its actual accuracy. Poorly calibrated models undermine HITL routing — if confidence scores are unreliable, you can't trust them to decide when to escalate.
+
+**Measuring Calibration — Expected Calibration Error (ECE):**
+
+1. Bin all predictions by confidence level (e.g., 0-10%, 10-20%, ..., 90-100%)
+2. For each bin, calculate the average confidence and actual accuracy
+3. ECE = weighted average of |accuracy - confidence| across all bins
+
+| Confidence Bin | Good Calibration (Accuracy) | Poor Calibration (Accuracy) |
+|---------------|---------------------------|---------------------------|
+| 90-100% | 91% correct | 68% correct (overconfident) |
+| 70-80% | 74% correct | 72% correct (acceptable) |
+| 50-60% | 53% correct | 61% correct (underconfident) |
+| 20-30% | 27% correct | 45% correct (underconfident) |
+
+**Target:** ECE < 10% (the "Within 10%" target in Metrics & Observability).
+
+**Improving Calibration:**
+
+| Technique | How It Works | When to Use |
+|-----------|-------------|-------------|
+| **Temperature scaling** | Apply a learned temperature parameter to logits on a held-out calibration set | Post-hoc calibration; works with any model |
+| **Verbalized confidence prompting** | Ask the model to rate its own confidence (1-100%), then calibrate these self-reports against actual accuracy | When logit access is unavailable (API-only models) |
+| **Multi-sample consistency** | Run the same query N times (N=5+), measure agreement rate as a proxy for confidence | When you need confidence estimates without prompt changes |
+
+**When to Re-Calibrate:**
+
+- After model updates or version changes
+- After significant input drift is detected
+- Quarterly at minimum, even without detected changes
+- After any change to system prompts or tool configurations
+
+---
+
+### 5. Drift Detection
 
 **Principle:** Monitor for distribution shifts in inputs, outputs, and model behavior.
 
@@ -194,6 +234,24 @@ function detectInputDrift():
 - **Prompt updates:** Adjust prompts for new query patterns
 - **Fallback triggers:** Route drifted queries to more powerful models
 
+**Drift Response Playbook:**
+
+When drift is detected, respond based on severity:
+
+| Severity | Drift Score | Response | Timeline |
+|----------|------------|----------|----------|
+| **Minor** | 0.1-0.2 | Log and monitor; increase sampling rate; update golden dataset with recent examples | 1-2 weeks |
+| **Moderate** | 0.2-0.4 | Route affected queries to more capable model; increase HITL rate temporarily; prioritize dataset refresh | 2-5 days |
+| **Severe** | >0.4 | Circuit break affected categories; full HITL for affected queries; emergency golden dataset update and re-evaluation | Immediate |
+
+**Recovery Verification:**
+
+After drift mitigation, verify recovery before restoring normal operations:
+
+1. **Re-run golden dataset evals** — accuracy should return to baseline (within 1% of pre-drift performance)
+2. **Compare embedding distributions** — production embeddings should re-align with baseline (divergence score < 0.1)
+3. **Monitor for 48 hours** — confirm drift score remains stable before reducing HITL rate or removing circuit breakers
+
 ---
 
 ## Metrics & Observability
@@ -215,6 +273,81 @@ Track these metrics to measure cognitive reliability:
 - **Groundedness:** Compare output claims against source documents (citation matching)
 - **Consistency:** Generate embeddings for outputs to same input; measure cosine similarity
 - **Confidence Calibration:** Plot predicted confidence vs. actual accuracy; measure calibration error
+
+---
+
+## Hallucination Measurement Protocol
+
+The <0.1% hallucination rate target requires rigorous measurement. This section defines how to measure, what to measure, and at what cost.
+
+### Measurement Approaches
+
+| Approach | Type | How It Works | Strengths | Limitations |
+|----------|------|-------------|-----------|-------------|
+| **Retrieval-Augmented Verification (RAV)** | Automated | Extract claims from output, verify each against source documents/knowledge base | Scalable, consistent, low cost per evaluation | Limited to factual claims with retrievable sources; misses reasoning errors |
+| **LLM-as-Judge** | Semi-automated | Use a separate model to evaluate outputs for factual accuracy | Cost-effective at scale, handles nuanced claims | Requires calibration against human judgments; judge model can also hallucinate |
+| **Human Audit Sampling** | Manual (gold standard) | Human reviewers evaluate random samples against ground truth | Most accurate, catches subtle errors | Expensive, slow, doesn't scale beyond sampling |
+
+### Sampling Methodology
+
+Measuring a 0.1% rate with statistical confidence requires careful sampling:
+
+- **Sample size:** To measure a 0.1% rate with 95% confidence and ±0.05% margin of error, you need approximately 15,000 samples. For sequential sampling (stop early if rate is clearly above/below target), ~5,000 samples often suffice.
+- **Stratified sampling:** Oversample high-risk categories (financial, medical, legal) and low-confidence outputs, as hallucinations concentrate in these segments.
+- **Recommended tiered approach:**
+  - RAV on **100%** of outputs (automated, near-zero marginal cost)
+  - LLM-as-Judge on **10%** of outputs (semi-automated, moderate cost)
+  - Human audit on **1%** of outputs (manual, high cost per sample but gold-standard accuracy)
+
+### Hallucination Classification Taxonomy
+
+Not all hallucinations are equal. Classify by type to prioritize mitigation:
+
+| Type | Description | Severity | Example |
+|------|-------------|----------|---------|
+| **Fabricated facts** | Information that doesn't exist in any source | Critical | Inventing a company policy that doesn't exist |
+| **Misattribution** | Correct fact attributed to wrong source | High | Citing the wrong regulatory document |
+| **Outdated information** | Facts that were once true but no longer | High | Referencing a deprecated API endpoint |
+| **Subtle distortion** | Mostly correct but with meaningful inaccuracies | Medium | Stating "99.9% uptime" when the actual target is "99.5%" |
+| **Confident uncertainty** | Presenting speculation as established fact | Medium | "This will definitely reduce costs by 40%" without evidence |
+
+### Measurement Cost Estimates
+
+| Scale (queries/month) | RAV (100%) | LLM-as-Judge (10%) | Human Audit (1%) | Total Monthly Cost |
+|----------------------|------------|--------------------|--------------------|-------------------|
+| 10K | ~$50 | ~$100 | ~$125 (50 reviews) | ~$275 |
+| 100K | ~$500 | ~$1,000 | ~$1,250 (500 reviews) | ~$2,750 |
+| 1M | ~$5,000 | ~$10,000 | ~$12,500 (5,000 reviews) | ~$27,500 |
+
+*RAV assumes $0.005/verification. LLM-as-Judge assumes $0.10/evaluation. Human audit assumes $2.50/review.*
+
+---
+
+## Consistency Measurement
+
+The >90% consistency target requires a structured measurement protocol.
+
+### Protocol
+
+1. **Select test inputs:** Use high-stakes queries from your golden dataset (minimum 100 inputs)
+2. **Generate multiple outputs:** Run each input N times (N=5 minimum) with identical parameters
+3. **Compute embeddings:** Generate embeddings for each output using a sentence embedding model (e.g., sentence-transformers, OpenAI embeddings)
+4. **Calculate pairwise similarity:** Compute cosine similarity between all output pairs for each input
+
+### Interpreting Results
+
+| Average Pairwise Similarity | Interpretation | Action |
+|-----------------------------|---------------|--------|
+| >0.85 | **Consistent** — outputs are semantically equivalent | No action needed |
+| 0.70-0.85 | **Moderately consistent** — minor variations | Investigate; may need prompt tightening or temperature reduction |
+| <0.70 | **Inconsistent** — outputs vary significantly | Root cause analysis required; consider structured outputs or lower temperature |
+
+### Practical Tips
+
+- **Focus testing on high-stakes queries** from your golden dataset, not all traffic
+- **Run consistency tests weekly** as part of your eval pipeline
+- **Compare consistency across model versions** — consistency often changes after model updates
+- **Temperature matters:** Lower temperature (0.0-0.3) improves consistency but may reduce creativity. Choose based on use case.
 
 ---
 

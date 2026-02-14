@@ -155,9 +155,7 @@ The AIRE Metrics Framework organizes reliability metrics into three tiers, each 
 | **Groundedness** | % outputs supported by sources | >95% | Verify outputs against source documents |
 | **Factual Accuracy** | % outputs verified as correct | >95% |Automated checks |
 
-**Unanswered questions:**
-
-- **Sampling:** Cannot evaluate 100% of outputs, due to high cost
+**Measurement approach:** Evaluating 100% of outputs is impractical. Use a tiered measurement strategy: automated verification (RAV) on 100% of outputs, LLM-as-Judge on 10%, and human audit sampling on 1%. For detailed sampling methodology and statistical confidence guidance, see the [Hallucination Measurement Protocol](../pillars/cognitive-reliability.md#hallucination-measurement-protocol).
 
 ---
 
