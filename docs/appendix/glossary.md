@@ -166,4 +166,4 @@ External function or API that an agent can call to perform actions (e.g., `getWe
 
 ---
 
-*This glossary is part of the [AI Reliability Engineering (AIRE) Standards](../index.md). Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
+*This glossary is part of the [AI Reliability Engineering (AIRE) Standards](../index.md). Licensed under the [AIRE Standards License v1.0](https://github.com/exospherehost/ai-reliability-standards/blob/main/LICENSE).*
